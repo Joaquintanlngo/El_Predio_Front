@@ -1,5 +1,5 @@
 import React, { use, useEffect, useState } from 'react';
-import '../reservationConfirm/Reservation_Confirm.css';
+import '../confirmReservation/ConfirmReservation.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import 'react-phone-input-2/lib/style.css';
 import PhoneInput from 'react-phone-input-2';
@@ -34,7 +34,7 @@ const ConfirmReservation = () => {
     // setCountdownStartTime(now);
     // setShowCountdown(true);
     try {
-      const response = await axios.post("https://59467b292a55.ngrok-free.app/api/MercadoPago/CreatePayment", {
+      const response = await axios.post("https://7dfffcc0715b.ngrok-free.app/api/MercadoPago/CreatePayment", {
         title: field.name,
         price: 1,
         successUrl: "https://www.youtube.com/",

@@ -5,18 +5,20 @@ import axios from "axios";
 
 const Field_Finder_Page = () => {
   const navigate = useNavigate()
-  const hours = ["18:00", "19:00", "20:00", "21:00", "22:00"]
+  const hours = ["17:00", "18:00", "19:00", "20:00", "21:00", "22:00"]
   const [fields, setFields] = useState([]);
 
   const handleReserve = (field, formattedDate, time) => {
     if (!formattedDate) {
       alert("Debe seleccionar una fecha!")
     } else {
-      navigate("/confirm",{ state: {
-                                      field,
-                                      hour: time,
-                                      day: formattedDate
-                                  } })
+      navigate("/confirm", {
+        state: {
+          field,
+          hour: time,
+          day: formattedDate
+        }
+      })
 
     }
   }
@@ -79,21 +81,30 @@ const Field_Finder_Page = () => {
                       </td>
                       {hours.map((hour, j) => {
                         const isReserved = field.reservations?.some(
-                          (r) =>
-                            r.date === formattedDate &&
-                            r.time.slice(0, 5) === hour // compara solo hh:mm
+                          (r) => r.date === formattedDate && r.time.slice(0, 5) === hour
                         );
+
+                        const now = new Date();
+                        const todayFormatted = now.toISOString().split("T")[0]; // "YYYY-MM-DD"
+                        const isToday = formattedDate === todayFormatted;
+
+                        const currentTime = now.getHours().toString().padStart(2, "0") + ":" +
+                          now.getMinutes().toString().padStart(2, "0");
+
+                        const isPastHour = isToday && hour < currentTime;
+
+                        const isDisabled = isReserved || isPastHour;
 
                         return (
                           <td
                             key={j}
                             className={`px-4 py-2 text-sm font-bold tracking-[0.015em] 
-                            ${isReserved
+            ${isDisabled
                                 ? "text-gray-400 bg-gray-100 cursor-not-allowed"
                                 : "text-[#4e7997] cursor-pointer hover:bg-blue-100 hover:text-blue-700 transition-colors"
                               }`}
                             onClick={() => {
-                              if (!isReserved) handleReserve(field, formattedDate, hour);
+                              if (!isDisabled) handleReserve(field, formattedDate, hour);
                             }}
                           >
                             {hour}
@@ -102,6 +113,7 @@ const Field_Finder_Page = () => {
                       })}
                     </tr>
                   ))}
+
                 </tbody>
               </table>
             </div>
