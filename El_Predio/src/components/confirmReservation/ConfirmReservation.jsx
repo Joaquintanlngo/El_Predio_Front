@@ -41,7 +41,6 @@ const ConfirmReservation = () => {
         successUrl: "https://www.youtube.com/",
         date: day,
         time: hour,
-        clientId: 2,
         courtId: field.id,
       });
       console.log("hola");
