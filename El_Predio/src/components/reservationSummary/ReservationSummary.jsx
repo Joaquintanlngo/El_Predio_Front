@@ -20,28 +20,19 @@ const ReservationSummary = () => {
 
     if (!reservationData) return null; // evita crash mientras navega
 
-    const { field, hour, hourPlusOne, nameDate, day, url, totalPrice, depositAmount, expiresAt } = reservationData;
+    const { field, hour, hourPlusOne, nameDate, day, url, totalPrice, depositAmount, expiresAt, reservationId } = reservationData;
 
-
-    const HandleDeleteReservation = async () => {
+    const HandleCancelReservation = async () => {
         try {
-            const response = await api.delete("/Reservation/DeleteReservationPending", {
-                params: {
-                    courtId: field.id,
-                    date: day,
-                    time: hour
-                }
-            });
-
-            console.log("Reserva pendiente eliminada:", response.data);
-            
-            navigate("/")
-            return response.data;
+            await api.post(`/Reservation/${reservationId}/Cancel`);
         } catch (error) {
-            console.error("Error al eliminar la reserva pendiente:", error);
-            throw error;
+            // Si ya venció o ya estaba cancelada, igual salimos de la pantalla
+            console.error("Error al cancelar la reserva:", error);
+        } finally {
+            localStorage.removeItem("reservation-data");
+            navigate("/");
         }
-    }
+    };
 
     const HandlePay = async () => {
         setLoading(true);
@@ -161,7 +152,7 @@ const ReservationSummary = () => {
                                 </button>
 
                                 <button
-                                    onClick={HandleDeleteReservation}
+                                    onClick={HandleCancelReservation}
                                     disabled={loading}
                                     className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-[#e7eef3] text-[#0e151b] text-sm font-bold leading-normal tracking-[0.015em] grow"
                                 >
