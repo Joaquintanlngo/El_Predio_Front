@@ -29,46 +29,42 @@ const ConfirmReservation = () => {
   // const expirationTime = new Date(preferenceCreationTime.getTime() + 5 * 60000); // +5 minutos
 
   const handleSubmit = async () => {
-    setLoading(true);
-    // const now = new Date();
-    // localStorage.setItem("paymentStartTime", now.toISOString());
-    // setCountdownStartTime(now);
-    // setShowCountdown(true);
-    try {
-      const response = await api.post("/MercadoPago/CreatePayment", {
-        title: field.name,
-        price: 1,
-        successUrl: "https://www.youtube.com/",
-        date: day,
-        time: hour,
-        courtId: field.id,
-      });
-      console.log("hola");
-      const data = await response.data;
-      console.log("hola 2");
-      
-      navigate("/reservation",{ state: {
-                                      field,
-                                      hour: hour,
-                                      hourPlusOne: sumarUnaHora(hour),
-                                      nameDate: nameDate,
-                                      day: date.toLocaleDateString('es-AR'),
-                                      url: data.url
-                                  } })
+  setLoading(true);
+  setError("");
 
-    } catch (err) {
-  console.error("Error al crear el pago:", err);
+  try {
+    const { data } = await api.post("/MercadoPago/Checkout", {
+      courtId: field.id,
+      date: day,   // "yyyy-MM-dd"
+      time: hour,  // "HH:mm"
+    });
 
-  if (err.response?.data?.message) {
-    setError(err.response.data.message); // mensaje del backend
-  } else {
-    setError("No se pudo conectar con el servidor");
+    navigate("/reservation", {
+      state: {
+        field,
+        hour,
+        hourPlusOne: sumarUnaHora(hour),
+        nameDate,
+        day: date.toLocaleDateString("es-AR"),
+        reservationId: data.reservationId,
+        url: data.paymentUrl,
+        totalPrice: data.totalPrice,
+        depositAmount: data.depositAmount,
+        expiresAt: data.expiresAt,
+      },
+    });
+  } catch (err) {
+    console.error("Error al crear la reserva:", err);
+
+    if (err.response?.data?.message) {
+      setError(err.response.data.message);
+    } else {
+      setError("No se pudo conectar con el servidor");
+    }
+  } finally {
+    setLoading(false);
   }
-} finally {
-  setLoading(false);
-}
-
-  };
+};
 
 //   useEffect(() => {
 //   const storedTime = localStorage.getItem("paymentStartTime");

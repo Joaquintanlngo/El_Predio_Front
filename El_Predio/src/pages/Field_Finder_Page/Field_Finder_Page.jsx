@@ -1,13 +1,17 @@
 import { useNavigate } from "react-router-dom";
 import Calendar from "../../components/calendar/Calendar";
 import { useEffect, useState } from "react";
-import axios from "axios";
 import api from "../../services/api";
+
+// Fecha en formato "yyyy-MM-dd" usando la hora local (no UTC)
+const toLocalISODate = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const Field_Finder_Page = () => {
   const navigate = useNavigate()
   const hours = ["17:00", "18:00", "19:00", "20:00", "21:00", "22:00"]
   const [fields, setFields] = useState([]);
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
   const handleReserve = (field, formattedDate, time) => {
     if (!formattedDate) {
@@ -20,7 +24,6 @@ const Field_Finder_Page = () => {
           day: formattedDate
         }
       })
-
     }
   }
 
@@ -28,8 +31,7 @@ const Field_Finder_Page = () => {
     const fetchFields = async () => {
       try {
         const response = await api.get('/Court/Get');
-        setFields(response.data); // asumimos que devuelve un array de canchas
-
+        setFields(response.data);
       } catch (error) {
         console.error("Error al traer las canchas:", error);
       }
@@ -38,10 +40,15 @@ const Field_Finder_Page = () => {
     fetchFields();
   }, []);
 
-  const [selectedDate, setSelectedDate] = useState(new Date());
-  const formattedDate = selectedDate?.toISOString().split("T")[0]; // "2025-07-09"
-  return (
+  // Se calculan una sola vez por render, no en cada celda
+  const formattedDate = selectedDate ? toLocalISODate(selectedDate) : null;
+  const now = new Date();
+  const todayFormatted = toLocalISODate(now);
+  const isToday = formattedDate === todayFormatted;
+  const currentTime = now.getHours().toString().padStart(2, "0") + ":" +
+    now.getMinutes().toString().padStart(2, "0");
 
+  return (
     <div className="layout-container flex h-full grow flex-col">
       {/* Main Content */}
       <main className="px-40 flex flex-1 justify-center py-5">
@@ -51,7 +58,7 @@ const Field_Finder_Page = () => {
             <p className="text-[#0e151b] tracking-light text-[32px] font-bold leading-tight min-w-72">Reservar una cancha de fútbol</p>
           </div>
 
-          {/* Calendar (puede ir como componente separado luego) */}
+          {/* Calendar */}
           <div className="rounded-lg bg-slate-100 w-fit h-[340px] m-auto">
             <Calendar selected={selectedDate} onSelect={setSelectedDate} />
           </div>
@@ -84,16 +91,7 @@ const Field_Finder_Page = () => {
                         const isReserved = field.reservations?.some(
                           (r) => r.date === formattedDate && r.time.slice(0, 5) === hour
                         );
-
-                        const now = new Date();
-                        const todayFormatted = now.toISOString().split("T")[0]; // "YYYY-MM-DD"
-                        const isToday = formattedDate === todayFormatted;
-
-                        const currentTime = now.getHours().toString().padStart(2, "0") + ":" +
-                          now.getMinutes().toString().padStart(2, "0");
-
-                        const isPastHour = isToday && hour < currentTime;
-
+                        const isPastHour = isToday && hour <= currentTime;
                         const isDisabled = isReserved || isPastHour;
 
                         return (
@@ -114,7 +112,6 @@ const Field_Finder_Page = () => {
                       })}
                     </tr>
                   ))}
-
                 </tbody>
               </table>
             </div>
@@ -122,7 +119,6 @@ const Field_Finder_Page = () => {
         </div>
       </main>
     </div>
-
   );
 }
 

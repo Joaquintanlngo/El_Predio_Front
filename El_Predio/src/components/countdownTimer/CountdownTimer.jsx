@@ -1,58 +1,39 @@
 import { useEffect, useState } from "react";
 
-const CountdownTimer = ({ durationInMinutes = 6, onExpire }) => {
+const CountdownTimer = ({ expiresAt, onExpire }) => {
   const [secondsRemaining, setSecondsRemaining] = useState(0);
 
   useEffect(() => {
-    const key = "reservation-expiration-time";
+    const expiration = new Date(expiresAt).getTime();
+    let interval;
 
-    // Intentar leer la hora de expiración guardada
-    let expirationTimestamp = localStorage.getItem(key);
-
-    // Si no hay, la seteamos ahora
-    if (!expirationTimestamp) {
-      const now = new Date().getTime();
-      expirationTimestamp = now + durationInMinutes * 60 * 1000;
-      localStorage.setItem(key, expirationTimestamp);
-    }
-
-    const updateTimeLeft = () => {
-      const now = new Date().getTime();
-      const remaining = Math.floor((expirationTimestamp - now) / 1000);
+    const update = () => {
+      const remaining = Math.floor((expiration - Date.now()) / 1000);
       setSecondsRemaining(remaining);
 
       if (remaining <= 0) {
-        localStorage.removeItem(key); // limpiar el tiempo al expirar
+        clearInterval(interval);
         onExpire?.();
       }
     };
 
-    updateTimeLeft(); // actualización inicial
+    interval = setInterval(update, 1000);
+    update(); // actualización inicial
 
-    const interval = setInterval(updateTimeLeft, 1000);
     return () => clearInterval(interval);
-  }, [durationInMinutes, onExpire]);
+  }, [expiresAt]);
 
-  // Evitar valores negativos
   const safeSeconds = Math.max(secondsRemaining, 0);
-
-  const hours = Math.floor(safeSeconds / 3600);
-  const minutes = Math.floor((safeSeconds % 3600) / 60);
-  const seconds = safeSeconds % 60;
-
-  const timeParts = {
-    Horas: String(hours).padStart(2, "0"),
-    Minutos: String(minutes).padStart(2, "0"),
-    Segundos: String(seconds).padStart(2, "0"),
-  };
+  const minutes = String(Math.floor(safeSeconds / 60)).padStart(2, "0");
+  const seconds = String(safeSeconds % 60).padStart(2, "0");
 
   return (
     <div className="flex gap-4 py-6 px-4">
-      {["Horas", "Minutos", "Segundos"].map((label) => (
+      {[["Minutos", minutes], ["Segundos", seconds]].map(([label, value]) => (
         <div key={label} className="flex grow basis-0 flex-col items-stretch gap-4">
           <div className="flex h-14 grow items-center justify-center rounded-xl px-3 bg-[#e7eef3]">
             <p className="text-[#0e151b] text-lg font-bold leading-tight tracking-[-0.015em]">
-              {timeParts[label]}
+              {value}
             </p>
           </div>
           <div className="flex items-center justify-center">

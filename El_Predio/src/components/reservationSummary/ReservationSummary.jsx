@@ -20,7 +20,7 @@ const ReservationSummary = () => {
 
     if (!reservationData) return null; // evita crash mientras navega
 
-    const { field, hour, hourPlusOne, nameDate, day, url } = reservationData;
+    const { field, hour, hourPlusOne, nameDate, day, url, totalPrice, depositAmount, expiresAt } = reservationData;
 
 
     const HandleDeleteReservation = async () => {
@@ -34,8 +34,7 @@ const ReservationSummary = () => {
             });
 
             console.log("Reserva pendiente eliminada:", response.data);
-            localStorage.removeItem("reservation-expiration-time");
-            localStorage.removeItem("reservation-data");
+            
             navigate("/")
             return response.data;
         } catch (error) {
@@ -52,7 +51,7 @@ const ReservationSummary = () => {
 
         setTimeout(() => {
             setLoading(false);
-        }, 1000); 
+        }, 1000);
     }
 
 
@@ -119,11 +118,11 @@ const ReservationSummary = () => {
                             </div>
                             <div className="col-span-2 grid grid-cols-subgrid border-t border-[#d0dde7] py-5">
                                 <p className="text-[#4e7997] text-sm">Precio Total</p>
-                                <p className="text-sm">$ {field.price}</p>
+                                <p className="text-sm">$ {totalPrice}</p>
                             </div>
                             <div className="col-span-2 grid grid-cols-subgrid border-t border-[#d0dde7] py-5">
-                                <p className="text-[#4e7997] text-sm">Pago anticipado</p>
-                                <p className="text-sm">$ {field.price * 0.3}</p>
+                                <p className="text-[#4e7997] text-sm">Seña a pagar</p>
+                                <p className="text-sm">$ {depositAmount}</p>
                             </div>
                         </div>
 
@@ -134,14 +133,14 @@ const ReservationSummary = () => {
 
                         {/* Timer */}
                         <CountdownTimer
-                            durationInMinutes={6}
+                            expiresAt={expiresAt}
                             onExpire={() => {
-                                // Redirigir o lo que necesites cuando se termine
+                                localStorage.removeItem("reservation-data");
                                 navigate("/");
                             }}
                         />
                         <p className="text-[#4e7997] text-sm font-normal leading-normal pb-3 pt-1 px-4 text-center">
-                            Tienes 6 minutos para pagar
+                            Tiempo restante para pagar la seña
                         </p>
 
                         {/* Botones */}
