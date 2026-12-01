@@ -8,12 +8,19 @@ export const AuthProvider = ({ children }) => {
   const [userRole, setUserRole] = useState(null);
 
   useEffect(() => {
-    if (token) {
-      const decoded = jwtDecode(token);
-      const roleClaim = "http://schemas.microsoft.com/ws/2008/06/identity/claims/role";
-      setUserRole(decoded[roleClaim]);
+  if (token) {
+    const decoded = jwtDecode(token);
+
+    // exp viene en segundos; si ya pasó, cerramos sesión
+    if (decoded.exp * 1000 < Date.now()) {
+      logout();
+      return;
     }
-  }, [token]);
+
+    const roleClaim = "http://schemas.microsoft.com/ws/2008/06/identity/claims/role";
+    setUserRole(decoded[roleClaim]);
+  }
+}, [token]);
 
   const login = (token) => {
     localStorage.setItem("token", token);

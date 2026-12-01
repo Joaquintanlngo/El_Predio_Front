@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from 'axios';
+import api from "../../services/api";
 
 const Field_Details_Page = () => {
   const location = useLocation();
@@ -21,7 +22,7 @@ const Field_Details_Page = () => {
   useEffect(() => {
     const fetchField = async () => {
       try {
-        const response = await axios.get(`https://localhost:7047/api/Court/GetById`, {
+        const response = await api.get('/Court/GetById', {
           params: { id: fieldId },
         });
         setField(response.data);
@@ -46,7 +47,7 @@ const Field_Details_Page = () => {
 
   const HandleUpdate = async () => {
     try {
-      const response = await axios.put("https://localhost:7047/api/Court/Update", {
+      const response = await api.put("/Court/Update", {
         id: field.id,
         name,
         duration,
@@ -65,7 +66,7 @@ const Field_Details_Page = () => {
 
   const HandleDelete = async () => {
     try {
-      const response = await axios.delete(`https://localhost:7047/api/Court/Delete`, {
+      const response = await api.delete(`/Court/Delete`, {
         params: { id: field.id },
       });
 

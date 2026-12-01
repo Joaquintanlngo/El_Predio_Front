@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAuth } from "../../services/authcontext/AuthContext";
+import api from "../../services/api";
 
 const RegisterPage = () => {
 
@@ -18,7 +19,7 @@ const RegisterPage = () => {
 
   const HandleCreate = async (name, lastName, email, password, phoneNumber) => {
     try {
-      const response = await axios.post("https://localhost:7047/api/Auth/CreateUser", {
+      const response = await api.post("/Auth/CreateUser", {
         fullName: `${name} ${lastName}`.trim(),
         email: email,
         password: password,
@@ -37,7 +38,7 @@ const RegisterPage = () => {
 
   const handleLogin = async () => {
     try {
-      const response = await axios.post("https://localhost:7047/api/Auth/Login", {
+      const response = await api.post("/Auth/Login", {
         email,
         password,
       });

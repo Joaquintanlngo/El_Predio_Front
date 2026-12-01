@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useAuth } from "../../services/authcontext/AuthContext";
 import { jwtDecode } from "jwt-decode";
 import Sidebar from "../sidebar/Sidebar";
+import api from "../../services/api";
 
 const Layout = () => {
   // const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem("token"));
@@ -23,19 +24,9 @@ const Layout = () => {
     };
 
     try {
-      const response = await fetch('https://localhost:7047/api/Auth/Login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(payload)
-      });
+      const response = await api.post("/Auth/Login", payload);
+      const result = response.data; // el token
 
-
-      if (!response.ok) throw new Error("Sucedió un error inesperado");
-      const result = await response.text();
-
-      // localStorage.setItem("token", result);
       login(result); // 👈 actualiza el contexto
 
       const decoded = jwtDecode(result);
@@ -52,7 +43,6 @@ const Layout = () => {
     } catch (err) {
       console.log(err.message);
     }
-
   };
 
 

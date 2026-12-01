@@ -60,6 +60,7 @@ import React, { useEffect, useState } from 'react';
 // ];
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import api from '../../services/api';
 
 
 const My_Fields_Page = () => {
@@ -72,7 +73,7 @@ const My_Fields_Page = () => {
   useEffect(() => {
     const fetchFields = async () => {
       try {
-        const response = await axios.get('https://localhost:7047/api/Court/GetAllFields');
+        const response = await api.get('/Court/GetAllFields');
         console.log(response.data);
         setFields(response.data);
       } catch (error) {

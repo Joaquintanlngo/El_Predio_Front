@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { IoPersonCircleOutline } from "../../utils/icons/icons"
 import axios from "axios";
 import { useAuth } from "../../services/authcontext/AuthContext";
+import api from "../../services/api";
 
 const MyProfile = () => {
     const { token, logout } = useAuth();
@@ -16,7 +17,7 @@ const MyProfile = () => {
 
     const fetchUser = async () => {
         try {
-            const response = await axios.get("https://localhost:7047/api/Auth/GetUserById", {
+            const response = await api.get("/Auth/GetUserById", {
                 headers: {
                     Authorization: `Bearer ${token}`,
                     "Content-Type": "application/json",
@@ -36,7 +37,7 @@ const MyProfile = () => {
     }, []);
 
     useEffect(() => {
-        
+
         if (user) {
             setFullName(user.fullName);
             setEmail(user.email);
@@ -46,20 +47,11 @@ const MyProfile = () => {
 
     const handleUpdate = async (fullName, email, phone) => {
         try {
-            const response = await axios.put(
-                "https://localhost:7047/api/Auth/UpdateUser",
-                {
-                    fullName,
-                    email,
-                    phoneNumber: phone,
-                },
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        "Content-Type": "application/json",
-                    },
-                }
-            );
+            await api.put("/Auth/UpdateUser", {
+                fullName,
+                email,
+                phoneNumber: phone,
+            });
             await fetchUser();
             // setUser(response.data);
             setEdit(false);
@@ -70,14 +62,14 @@ const MyProfile = () => {
     }
 
     const handleDelete = async () => {
-         try {
-            const response = await axios.delete("https://localhost:7047/api/Auth/DeleteUser", {
+        try {
+            await api.delete("/Auth/DeleteUser", {
                 headers: {
                     Authorization: `Bearer ${token}`,
                     "Content-Type": "application/json",
                 },
             });
-            
+
             logout();
         } catch (err) {
             setError("Error al obtener el usuario");
@@ -111,7 +103,7 @@ const MyProfile = () => {
                                                     {user.fullName}
                                                 </p>
                                                 <p className="text-base font-normal text-[#4e7997]">{user.email}</p>
-                                                <button className="flex min-w-[84px] items-center justify-center h-6 mt-2 rounded-full bg-red-700 text-white text-sm font-bold" onClick={() => {handleDelete()}}>
+                                                <button className="flex min-w-[84px] items-center justify-center h-6 mt-2 rounded-full bg-red-700 text-white text-sm font-bold" onClick={() => { handleDelete() }}>
                                                     <span className="truncate">Eliminar cuenta</span>
                                                 </button>
                                             </div>

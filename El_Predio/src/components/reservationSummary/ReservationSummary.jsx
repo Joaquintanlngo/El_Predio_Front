@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import CountdownTimer from "../countdownTimer/CountdownTimer";
 import axios from "axios";
+import api from "../../services/api";
 
 const ReservationSummary = () => {
     const navigate = useNavigate();
@@ -24,7 +25,7 @@ const ReservationSummary = () => {
 
     const HandleDeleteReservation = async () => {
         try {
-            const response = await axios.delete("https://localhost:7047/api/Reservation/DeleteReservationPending", {
+            const response = await api.delete("/Reservation/DeleteReservationPending", {
                 params: {
                     courtId: field.id,
                     date: day,

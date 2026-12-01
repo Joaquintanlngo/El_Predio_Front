@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import Calendar from "../../components/calendar/Calendar";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import api from "../../services/api";
 
 const Field_Finder_Page = () => {
   const navigate = useNavigate()
@@ -26,7 +27,7 @@ const Field_Finder_Page = () => {
   useEffect(() => {
     const fetchFields = async () => {
       try {
-        const response = await axios.get("https://localhost:7047/api/Court/Get");
+        const response = await api.get('/Court/Get');
         setFields(response.data); // asumimos que devuelve un array de canchas
 
       } catch (error) {

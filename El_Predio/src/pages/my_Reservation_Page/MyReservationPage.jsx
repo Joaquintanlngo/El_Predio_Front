@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { FaTrashAlt } from "../../utils/icons/icons"
 import axios from 'axios';
 import { useAuth } from "../../services/authcontext/AuthContext";
+import api from "../../services/api";
 
 const MyReservationsPage = () => {
 
@@ -12,15 +13,8 @@ const MyReservationsPage = () => {
 
     const GetMyReservations = async () => {
         try {
-            const response = await axios.get('https://localhost:7047/api/Reservation/GetMyReservation', {
-                params: {
-                    status: filterSelect
-                },
-                headers: {
-                    // Si necesitás autenticación:
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                }
+            const response = await api.get('/Reservation/GetMyReservation', {
+                params: { status: filterSelect }
             });
 
             console.log(response.data); // Las reservas
@@ -40,7 +34,7 @@ const MyReservationsPage = () => {
         const [year, month, day] = dateStr.split("-");
         return `${day}/${month}/${year}`;
     };
-    
+
 
     const MyReserveMapped = () => {
         if (reservations.length == 0) {
@@ -68,8 +62,10 @@ const MyReservationsPage = () => {
                             {booking.time.slice(0, 5)} Hs
                         </td>
                         <td className="font-normal">
-                            {booking.status == "Success" && "Señado"}
-                            {booking.status == "Pending" && "Pendiente"}
+                            {booking.status == "Confirmed" && "Señado"}
+                            {booking.status == "PendingPayment" && "Pendiente"}
+                            {booking.status == "Cancelled" && "Cancelada"}
+                            {booking.status == "Expired" && "Vencida"}
                         </td>
                         <td className="font-normal">
                             ${booking.totalPrice}

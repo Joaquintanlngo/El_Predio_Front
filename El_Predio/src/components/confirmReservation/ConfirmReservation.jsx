@@ -6,6 +6,7 @@ import PhoneInput from 'react-phone-input-2';
 import AireLibre from '../../utils/images/aireLibre.jpeg'
 import axios from "axios";
 import { useAuth } from '../../services/authcontext/AuthContext';
+import api from '../../services/api';
 // import PaymentCountdown from '../countdownTimer/CountdownTimer';
 
 const ConfirmReservation = () => {
@@ -34,7 +35,7 @@ const ConfirmReservation = () => {
     // setCountdownStartTime(now);
     // setShowCountdown(true);
     try {
-      const response = await axios.post("https://7dfffcc0715b.ngrok-free.app/api/MercadoPago/CreatePayment", {
+      const response = await api.post("/MercadoPago/CreatePayment", {
         title: field.name,
         price: 1,
         successUrl: "https://www.youtube.com/",
@@ -57,16 +58,16 @@ const ConfirmReservation = () => {
                                   } })
 
     } catch (err) {
-      console.error("💥 Error completo:", err.response.data.message);
+  console.error("Error al crear el pago:", err);
 
-      if (err.response && err.response.data && err.response.data.message) {
-        setError(err.response.data.message); // <-- este es el mensaje del backend
-      } else {
-        setError("Ocurrió un error inesperado");
-      }
-    } finally {
-      setLoading(false);
-    }
+  if (err.response?.data?.message) {
+    setError(err.response.data.message); // mensaje del backend
+  } else {
+    setError("No se pudo conectar con el servidor");
+  }
+} finally {
+  setLoading(false);
+}
 
   };
 
@@ -91,7 +92,7 @@ const ConfirmReservation = () => {
 
   const fetchUser = async () => {
     try {
-      const response = await axios.get("https://localhost:7047/api/Auth/GetUserById", {
+      const response = await api.get("/Auth/GetUserById", {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
@@ -314,7 +315,7 @@ const ConfirmReservation = () => {
               }}
             />
           )} */}
-          {error ?? <p>{error}</p>}
+          {error && <p>{error}</p>}
         </div>
       </div>
     </div>

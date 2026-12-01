@@ -3,6 +3,7 @@ import axios from "axios";
 import { useState } from "react";
 import { useAuth } from "../../services/authcontext/AuthContext";
 import { jwtDecode } from "jwt-decode";
+import api from "../../services/api";
 
 const LoginPage = () => {
   const navigate = useNavigate()
@@ -14,7 +15,7 @@ const LoginPage = () => {
 
   const handleLogin = async () => {
     try {
-      const response = await axios.post("https://localhost:7047/api/Auth/Login", {
+      const response = await api.post("/Auth/Login", {
         email,
         password,
       });
