@@ -16,23 +16,21 @@ import Field_Details_Page from "../pages/field_details_page/Field_Details_Page";
 
 export default function AppRoutes() {
     return (
-
         <Routes>
-
             <Route path="/" element={<Layout />}>
-                
-                <Route path="/reserv" element={
-                    <Protected roles={["SysAdmin"]}>
-                        <Booking_History />
-                    </Protected>
-                } />
+
+                {/* Públicas */}
+                <Route index element={<Home_Page />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
-                <Route index element={<Home_Page />} />
                 <Route path="/field" element={<Field_Finder_Page />} />
-                <Route path="/confirm" element={<ConfirmReservation />} />
-                <Route path="/myfields" element={<My_Fields_Page />} />
-                <Route path="/fieldDetails" element={<Field_Details_Page />} />
+
+                {/* Usuario logueado (cliente o admin) */}
+                <Route path="/confirm" element={
+                    <Protected roles={["SysAdmin", "Client"]}>
+                        <ConfirmReservation />
+                    </Protected>
+                } />
                 <Route path="/myReservation" element={
                     <Protected roles={["SysAdmin", "Client"]}>
                         <MyReservationsPage />
@@ -43,13 +41,32 @@ export default function AppRoutes() {
                         <MyProfile />
                     </Protected>
                 } />
-                
+
+                {/* Solo admin */}
+                <Route path="/reserv" element={
+                    <Protected roles={["SysAdmin"]}>
+                        <Booking_History />
+                    </Protected>
+                } />
+                <Route path="/myfields" element={
+                    <Protected roles={["SysAdmin"]}>
+                        <My_Fields_Page />
+                    </Protected>
+                } />
+                <Route path="/fieldDetails" element={
+                    <Protected roles={["SysAdmin"]}>
+                        <Field_Details_Page />
+                    </Protected>
+                } />
 
             </Route>
 
-            <Route path="/reservation" element={<ReservationSummary />} />
-
+            {/* Fuera del Layout: resumen y pago de la reserva */}
+            <Route path="/reservation" element={
+                <Protected roles={["SysAdmin", "Client"]}>
+                    <ReservationSummary />
+                </Protected>
+            } />
         </Routes>
-
-    )
-} 
+    );
+}
