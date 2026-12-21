@@ -19,6 +19,8 @@ const getReservationUrl = (typeFilter, value) => {
       return `/Reservation/GetAllReservation/Filter-For-Day?date=${encodeURIComponent(value)}`;
     case "refunds":
       return "/Reservation/PendingRefunds";
+    case "search":
+      return `/Reservation/Search?q=${encodeURIComponent(value)}`;
     default:
       return "/Reservation/GetAll";
   }
@@ -69,6 +71,11 @@ const TableReserv = ({ typeFilter, value, onDataChanged }) => {
 
   useEffect(() => {
     if ((typeFilter === "court" || typeFilter === "day") && !value) return;
+    if (typeFilter === "search" && (value ?? "").trim().length < 2) {
+      setBookings([]);
+      setLoading(false);
+      return;
+    }
     fetchData();
   }, [typeFilter, value]);
 
@@ -89,7 +96,13 @@ const TableReserv = ({ typeFilter, value, onDataChanged }) => {
   };
 
   const emptyMessage =
-    typeFilter === "refunds" ? "No hay devoluciones pendientes de revisar." : "No hay reservas para mostrar.";
+    typeFilter === "refunds"
+      ? "No hay devoluciones pendientes de revisar."
+      : typeFilter === "search"
+        ? (value ?? "").trim().length < 2
+          ? "Escribí un nombre, teléfono, email, número de reserva o de operación de Mercado Pago."
+          : "No se encontraron reservas."
+        : "No hay reservas para mostrar.";
 
   return (
     <div className={styles.booking_container}>
@@ -146,7 +159,9 @@ const TableReserv = ({ typeFilter, value, onDataChanged }) => {
                           </span>
                         )}
                         {b.cancelledAt && (
-                          <span className="text-xs text-gray-500">Cancelada el {formatDateTime(b.cancelledAt)}</span>
+                          <span className="text-xs text-gray-400">
+                            Reserva #{b.id}{b.mpPaymentId ? ` · Operación MP #${b.mpPaymentId}` : ""}
+                          </span>
                         )}
                       </div>
                     </td>
