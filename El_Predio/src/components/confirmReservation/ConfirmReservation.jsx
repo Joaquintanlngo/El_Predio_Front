@@ -29,60 +29,60 @@ const ConfirmReservation = () => {
   // const expirationTime = new Date(preferenceCreationTime.getTime() + 5 * 60000); // +5 minutos
 
   const handleSubmit = async () => {
-  setLoading(true);
-  setError("");
+    setLoading(true);
+    setError("");
 
-  try {
-    const { data } = await api.post("/MercadoPago/Checkout", {
-      courtId: field.id,
-      date: day,   // "yyyy-MM-dd"
-      time: hour,  // "HH:mm"
-    });
+    try {
+      const { data } = await api.post("/MercadoPago/Checkout", {
+        courtId: field.id,
+        date: day,   // "yyyy-MM-dd"
+        time: hour,  // "HH:mm"
+      });
 
-    navigate("/reservation", {
-      state: {
-        field,
-        hour,
-        hourPlusOne: sumarUnaHora(hour),
-        nameDate,
-        day: date.toLocaleDateString("es-AR"),
-        reservationId: data.reservationId,
-        url: data.paymentUrl,
-        totalPrice: data.totalPrice,
-        depositAmount: data.depositAmount,
-        expiresAt: data.expiresAt,
-      },
-    });
-  } catch (err) {
-    console.error("Error al crear la reserva:", err);
+      navigate("/reservation", {
+        state: {
+          field,
+          hour,
+          hourPlusOne: sumarUnaHora(hour),
+          nameDate,
+          day: date.toLocaleDateString("es-AR"),
+          reservationId: data.reservationId,
+          url: data.paymentUrl,
+          totalPrice: data.totalPrice,
+          depositAmount: data.depositAmount,
+          expiresAt: data.expiresAt,
+        },
+      });
+    } catch (err) {
+      console.error("Error al crear la reserva:", err);
 
-    if (err.response?.data?.message) {
-      setError(err.response.data.message);
-    } else {
-      setError("No se pudo conectar con el servidor");
+      if (err.response?.data?.message) {
+        setError(err.response.data.message);
+      } else {
+        setError("No se pudo conectar con el servidor");
+      }
+    } finally {
+      setLoading(false);
     }
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
-//   useEffect(() => {
-//   const storedTime = localStorage.getItem("paymentStartTime");
+  //   useEffect(() => {
+  //   const storedTime = localStorage.getItem("paymentStartTime");
 
-//   if (storedTime) {
-//     const start = new Date(storedTime);
-//     const expiration = new Date(start.getTime() + 5 * 60 * 1000);
-//     const now = new Date();
+  //   if (storedTime) {
+  //     const start = new Date(storedTime);
+  //     const expiration = new Date(start.getTime() + 5 * 60 * 1000);
+  //     const now = new Date();
 
-//     if (now < expiration) {
-//       setCountdownStartTime(start);
-//       setShowCountdown(true);
-//     } else {
-//       localStorage.removeItem("paymentStartTime"); // ⛔ ya expiró
-//       navigate("/"); // 👈 redirigí directamente
-//     }
-//   }
-// }, [navigate]);
+  //     if (now < expiration) {
+  //       setCountdownStartTime(start);
+  //       setShowCountdown(true);
+  //     } else {
+  //       localStorage.removeItem("paymentStartTime"); // ⛔ ya expiró
+  //       navigate("/"); // 👈 redirigí directamente
+  //     }
+  //   }
+  // }, [navigate]);
 
 
   const fetchUser = async () => {
@@ -170,6 +170,10 @@ const ConfirmReservation = () => {
   const date = parseFechaLocal(day);
   const nameDate = date.toLocaleDateString('es-AR', { weekday: 'short' });
 
+  const deposit = Math.round(field.price * field.depositPercentage / 100);
+  const balance = field.price - deposit;
+  const formatMoney = (n) => `$ ${Number(n).toLocaleString("es-AR")}`;
+
   return (
     <div className="reservation-confirm-container">
       <h1 className="title">Ya casi terminamos!</h1>
@@ -212,7 +216,7 @@ const ConfirmReservation = () => {
               </div>
               <div className="detail-item">
                 <span className="label">Anticipo / Adelanto:</span>
-                <span className="value">$ {field.price * 0.3}</span>
+                <span className="value">{formatMoney(deposit)}</span>
               </div>
               <div className="benefit-box !bg-blue-100">
                 <p>Beneficio ofrecido por <strong>TIFOX</strong></p>
@@ -290,7 +294,15 @@ const ConfirmReservation = () => {
           </div>
 
           <div className="payment-info !bg-[#e7eef3]">
-            <p><strong>IMPORTANTE:</strong> Sólo se debitará el importe del Anticipo / Adelanto. En el complejo abonarás el saldo restante del valor total del turno (si lo hubiere). En caso de que canceles con más de <strong>24hs</strong> de anticipación, se reintegrará el importe de la seña de manera automática.</p>
+            <p>
+              <strong>IMPORTANTE:</strong> Ahora solo pagás la seña de <strong>{formatMoney(deposit)}</strong>.
+              El resto ({formatMoney(balance)}) lo abonás en el complejo el día del partido.
+            </p>
+            <p className="mt-2">
+              Podés cancelar desde <strong>Mis reservas</strong>. Si faltan <strong>24 hs o más</strong> para el turno,
+              comunicate con el complejo para gestionar la devolución de la seña. Si faltan <strong>menos de 24 hs</strong>,
+              la seña no se devuelve.
+            </p>
           </div>
 
           <button

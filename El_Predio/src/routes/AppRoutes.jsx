@@ -13,6 +13,7 @@ import ReservationSummary from "../components/reservationSummary/ReservationSumm
 import MyReservationsPage from "../pages/my_Reservation_Page/MyReservationPage";
 import My_Fields_Page from "../pages/fields_page/My_Fields_Page";
 import Field_Details_Page from "../pages/field_details_page/Field_Details_Page";
+import PaymentResult from "../pages/payment_result/PaymentResult";
 
 export default function AppRoutes() {
     return (
@@ -24,6 +25,7 @@ export default function AppRoutes() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/field" element={<Field_Finder_Page />} />
+                <Route path="/pago/resultado" element={<PaymentResult />} />
 
                 {/* Usuario logueado (cliente o admin) */}
                 <Route path="/confirm" element={
