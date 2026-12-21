@@ -1,67 +1,80 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "../../services/api";
+import AgendaView from "../../components/agenda/AgendaView";
 import TableReserv from "../../components/table_reserv/TableReserv";
-import styles from "./Booking_History.module.css"
+import styles from "./Booking_History.module.css";
 
 const Booking_History = () => {
+  const [section, setSection] = useState("agenda");
+  const [pendingRefunds, setPendingRefunds] = useState(0);
 
-    const [filter, setFilter] = useState("all");
-    const [value, setValue] = useState("");
-
-
-    const HandleChange = (e) =>{
-        setFilter(e.target.value);
+  const loadPendingRefunds = async () => {
+    try {
+      const { data } = await api.get("/Reservation/PendingRefunds");
+      setPendingRefunds(data.length);
+    } catch {
+      setPendingRefunds(0);
     }
+  };
 
+  useEffect(() => {
+    loadPendingRefunds();
+  }, []);
 
-    return(
-        <div>
-            <div className={styles. title_container}>
-                <h1>
-                    <span className={styles.grey_title}>Inicio</span>
-                    /Historial de Reservas
-                </h1>
-            </div>
-            <div className={styles.container_filter}>
-                <div className={styles.container_select}>
-                <label htmlFor="">Filtrar reserva por:</label>
-                    <select name="" id="" onChange={HandleChange} className="appearance-none w-[48%] bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded leading-tight focus:outline-none focus:border-blue-500">
-                        <option value="all">Todo</option>
-                        <option value="court">Cancha</option>
-                        <option value="today">Dia de hoy</option>
-                        <option value="day">Dia</option>
-                    </select>
-                </div>
-                {filter == "court" && 
-                <div>
-                    <label htmlFor="">Nombre de cancha: </label>
-                    <select type="text" placeholder="Nombre de cancha" className="appearance-none w-[35%] bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded leading-tight focus:outline-none focus:border-blue-500" onChange={(e) => {setValue(e.target.value)}}>
-                        <option value="" disabled selected>--</option>
-                        <option value="5A">5A</option>
-                        <option value="5B">5B</option>
-                        <option value="6A">6A</option>
-                        <option value="6C">6C</option>
-                        <option value="7T">7T</option>
-                        <option value="7AL">7AL</option>
-                        <option value="8AL">8AL</option>
-                    </select> 
-                </div>
-                }
-                
-                {filter == "day" && <div>
-                    <label htmlFor="">Seleccione un dia: </label>
-                    <input type="date" className="appearance-none w-[50%] bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded leading-tight focus:outline-none focus:border-blue-500" onChange={(e) => {setValue(e.target.value)}} />
-                    </div>
-                }
+  const tabs = [
+    { key: "agenda", label: "Agenda" },
+    { key: "refunds", label: "Devoluciones", badge: pendingRefunds },
+    { key: "search", label: "Buscar" },
+  ];
 
+  return (
+    <div>
+      <div className={styles.title_container}>
+        <h1>
+          <span className={styles.grey_title}>Inicio</span>
+          /Panel del complejo
+        </h1>
+      </div>
 
-            </div>
-            
-            <TableReserv 
-                typeFilter={filter} 
-                value={value}
-            />
+      {/* Pestañas */}
+      <div className="flex gap-2 px-8 border-b border-gray-200">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setSection(t.key)}
+            className={`px-4 py-3 font-bold flex items-center gap-2 ${
+              section === t.key ? "text-[#1990e5] border-b-2 border-[#1990e5]" : "text-[#0e151b]"
+            }`}
+          >
+            {t.label}
+            {t.badge > 0 && (
+              <span className="rounded-full bg-orange-500 text-white text-xs px-2 py-0.5">{t.badge}</span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* Aviso de devoluciones pendientes, visible desde la agenda */}
+      {section === "agenda" && pendingRefunds > 0 && (
+        <div className="mx-8 mt-4 rounded-xl bg-orange-50 border border-orange-200 p-4 flex justify-between items-center gap-4">
+          <p className="text-orange-800 text-sm">
+            Tenés <strong>{pendingRefunds}</strong>{" "}
+            {pendingRefunds === 1 ? "cancelación" : "cancelaciones"} para revisar si corresponde devolver la seña.
+          </p>
+          <button
+            onClick={() => setSection("refunds")}
+            className="rounded-full px-4 py-1.5 bg-orange-600 text-white text-xs font-bold whitespace-nowrap"
+          >
+            Ver devoluciones
+          </button>
         </div>
-    )
-}
+      )}
+
+      {section === "agenda" && <AgendaView />}
+      {section === "refunds" && <TableReserv typeFilter="refunds" onDataChanged={loadPendingRefunds} />}
+      {section === "search" && <TableReserv typeFilter="all" />}
+    </div>
+  );
+};
 
 export default Booking_History;
